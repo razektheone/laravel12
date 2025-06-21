@@ -1,0 +1,54 @@
+services:
+    ws:
+        tty: true
+        build:
+            context: .
+            dockerfile: .docker/nginx/Dockerfile
+        image: laravel12-ws
+        container_name: laravel12-ws
+        ports:
+            - 50800:80
+        volumes:
+            - ./public:/var/www/app/public
+            - ./resources:/var/www/app/resources
+        depends_on:
+            - php
+        links:
+            - php
+    php:
+        tty: true
+        build:
+            context: .
+            dockerfile: .docker/php/Dockerfile
+        image: laravel12-php
+        container_name: laravel12-php
+        volumes:
+            - .:/var/www/app
+        expose:
+            - 9001
+        depends_on:
+            - db
+        links:
+            - db 
+    db:
+        tty: true
+        build:
+            context: .
+            dockerfile: .docker/db/Dockerfile
+        image: laravel12-db
+        #platform: linux/amd64
+        container_name: laravel12-db
+        ports:
+            - 50850:3306
+        volumes:
+            - .docker/db/entrypoint:/docker-entrypoint-initdb.d
+            - mysqldata:/var/lib/mysql
+        environment:
+            TZ: America/Mexico_City
+            MYSQL_DATABASE: laravel12
+            MYSQL_USER: app
+            MYSQL_PASSWORD: M3x|Qu3^86
+            MYSQL_ROOT_HOST: "%"
+            MYSQL_ROOT_PASSWORD: P1@u386*M3x1c0
+volumes:
+    mysqldata:
